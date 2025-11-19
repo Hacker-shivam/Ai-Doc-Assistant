@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="text-2xl font-bold">Finalize Prescription for {{ record.patient.user.username }}</h1>
+<form method="post">
+    {% csrf_token %}
+    <ul>
+        {% for med in medicines %}
+        <li>
+            <input type="checkbox" name="medicines" value="{{ med.id }}"> {{ med.name }}
+        </li>
+        {% endfor %}
+    </ul>
+    <button type="submit" class="bg-blue-700 text-white px-4 py-2 rounded">Finalize</button>
+</form>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4 text-blue-800">Dashboard</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <!-- Symptom Input Card -->
+    <div class="bg-white p-4 rounded shadow">
+        <h2 class="text-xl font-semibold mb-2">Symptom Checker</h2>
+        <textarea id="symptoms" class="w-full border rounded p-2 mb-2" placeholder="Enter your symptoms..."></textarea>
+        <button onclick="predictSymptoms()" class="bg-blue-700 text-white px-4 py-2 rounded hover:bg-blue-800">Predict</button>
+        <div id="predictionResults" class="mt-2"></div>
+    </div>
+
+    <!-- Upload Report Card -->
+    <div class="bg-white p-4 rounded shadow">
+        <h2 class="text-xl font-semibold mb-2">Upload Medical Report</h2>
+        <form id="uploadReportForm" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="report_file" id="reportFile" class="mb-2">
+            <input type="text" name="title" placeholder="Report Title" class="border rounded p-1 mb-2 w-full">
+            <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Upload & Analyze</button>
+        </form>
+        <div id="reportResult" class="mt-2"></div>
+    </div>
+
+    <!-- Recent Records Card -->
+    <div class="bg-white p-4 rounded shadow">
+        <h2 class="text-xl font-semibold mb-2">Recent Records</h2>
+        <ul>
+            {% for record in user.patient.records.all %}
+            <li class="border-b py-1">
+                <span class="font-semibold">{{ record.title }}</span> - {{ record.uploaded_at|date:"M d, Y" }}
+            </li>
+            {% empty %}
+            <li>No records uploaded yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<script>
+async function predictSymptoms() {
+    const symptoms = document.getElementById('symptoms').value;
+    const res = await fetch('/ai/predict/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+        body: JSON.stringify({ symptoms })
+    });
+    const data = await res.json();
+    const container = document.getElementById('predictionResults');
+    container.innerHTML = '';
+    if(data.predictions) {
+        data.predictions.forEach(pred => {
+            const medList = pred.medicines.map(m => `<li>${m.name}</li>`).join('');
+            container.innerHTML += `<div class="border p-2 rounded mt-2">
+                <strong>Disease:</strong> ${pred.disease} <br>
+                <strong>Confidence:</strong> ${(pred.confidence*100).toFixed(2)}% <br>
+                <strong>Suggested Medicines:</strong> <ul>${medList}</ul>
+            </div>`;
+        });
+    }
+}
+</script>
+{% endblock %}

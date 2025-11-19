@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -23,8 +24,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-
-    'assistant',      # ✅ IMPORTANT (your app)
+    # Third-party apps
+    'rest_framework',
+    # Your apps
+    'patients',
+    'reports',
+    'ai',
 ]
 
 MIDDLEWARE = [
@@ -50,6 +55,8 @@ TEMPLATES = [
 
         # ✅ Add your template folder path
         'DIRS': [BASE_DIR / 'assistant' / 'templates'],
+        'DIRS': [os.path.join(BASE_DIR, 'templates')],  # <- add this
+        'DIRS': [BASE_DIR / "templates"],
 
         'APP_DIRS': True,
         'OPTIONS': {
