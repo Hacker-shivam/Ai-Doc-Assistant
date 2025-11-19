@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Disease Prediction Result</title>
+</head>
+<body>
+
+    <h2>Disease Prediction Result</h2>
+
+    <p><strong>Symptoms Entered:</strong> {{ symptoms_entered }}</p>
+
+    <p><strong>Predicted Disease:</strong> {{ predicted_disease }}</p>
+
+    <form action="{% url 'assistant:index' %}">
+        <button type="submit">Check Again</button>
+    </form>
+
+</body>
+</html>

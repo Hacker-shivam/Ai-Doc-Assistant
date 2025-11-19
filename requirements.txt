@@ -1,0 +1,1 @@
+ django djangorestframework django-cors-headers pandas numpy scikit-learn xgboost transformers torch pytesseract pillow
